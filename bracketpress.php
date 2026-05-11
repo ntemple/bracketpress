@@ -279,6 +279,11 @@ final class BracketPress {
         $installer = new BracketPressInstaller();
         $installer->update_tables();
 
+        // Register rewrite sources before flushing so WordPress stores the
+        // bracket permalink rules created by the custom post type.
+        $this->register_posts();
+        $this->add_rewrite_tags();
+
         // Create a master bracket for this user
         // if it hasn't been set
         if (! $this->get_option('master_id')) {
@@ -314,7 +319,9 @@ final class BracketPress {
         flush_rewrite_rules();
     }
 
-    function deactivate() {   }
+    function deactivate() {
+        flush_rewrite_rules();
+    }
 
 
     function register_posts() {
@@ -841,6 +848,5 @@ function bracketpress() {
 bracketpress();
 
 endif;
-
 
 
