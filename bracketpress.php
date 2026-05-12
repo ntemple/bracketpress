@@ -311,10 +311,17 @@ final class BracketPress {
             $this->update_option('edit_id', wp_insert_post($post));
         }
 
+        // The init hook does not run during plugin activation, so register the
+        // custom post type before flushing rewrites. Otherwise WordPress flushes
+        // rules without the bracket permalink structure and bracket links can 404
+        // until the site owner manually saves permalinks.
+        $this->register_posts();
         flush_rewrite_rules();
     }
 
-    function deactivate() {   }
+    function deactivate() {
+        flush_rewrite_rules();
+    }
 
 
     function register_posts() {
